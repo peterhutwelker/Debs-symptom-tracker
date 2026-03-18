@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Debbie's OFF-Time Log</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #f5f0eb;
+    --card: #ffffff;
+    --ink: #1a1410;
+    --muted: #7a6e65;
+    --accent: #c0392b;
+    --accent-light: #fdecea;
+    --border: #e0d8d0;
+    --low: #2e7d32;
+    --med: #e65100;
+    --high: #c62828;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  header {
+    background: var(--ink);
+    color: white;
+    padding: 20px 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.01em;
+  }
+
+  header p {
+    font-size: 0.75rem;
+    color: #aaa;
+    margin-top: 2px;
+  }
+
+  .container { padding: 16px; max-width: 480px; margin: 0 auto; }
+
+  /* Entry Form */
+  .form-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+
+  .form-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .field { margin-bottom: 14px; }
+
+  .field label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .field select, .field input {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #faf8f6;
+    color: var(--ink);
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field select:focus, .field input:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    font-size: 1rem;
+  }
+
+  /* Severity pills */
+  .severity-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .sev-btn {
+    padding: 13px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #faf8f6;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+
+  .sev-btn.active-low  { background: #e8f5e9; border-color: var(--low);  color: var(--low); }
+  .sev-btn.active-med  { background: #fff3e0; border-color: var(--med);  color: var(--med); }
+  .sev-btn.active-high { background: #ffebee; border-color: var(--high); color: var(--high); }
+
+  .timestamp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--accent-light);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    border: 1px solid #f0c0bb;
+  }
+
+  .timestamp-row span:first-child {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .timestamp-row span:last-child {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .btn-log {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    touch-action: manipulation;
+  }
+
+  .btn-log:active { background: #a93226; transform: scale(0.98); }
+
+  /* Log */
+  .log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .log-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+  }
+
+  .btn-print {
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-clear {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+
+  .entry-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    align-items: start;
+  }
+
+  .entry-card.sev-low  { border-left-color: var(--low); }
+  .entry-card.sev-med  { border-left-color: var(--med); }
+  .entry-card.sev-high { border-left-color: var(--high); }
+
+  .entry-symptom {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-transform: capitalize;
+  }
+
+  .entry-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .entry-meta span { margin-right: 10px; }
+
+  .sev-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .sev-badge.low  { background: #e8f5e9; color: var(--low); }
+  .sev-badge.med  { background: #fff3e0; color: var(--med); }
+  .sev-badge.high { background: #ffebee; color: var(--high); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 32px 20px;
+    font-size: 0.9rem;
+  }
+
+  .empty-state .icon { font-size: 2rem; margin-bottom: 8px; }
+
+  .btn-delete {
+    background: none;
+    border: none;
+    color: #ccc;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 2px 4px;
+    line-height: 1;
+    margin-top: -2px;
+  }
+  .btn-delete:active { color: var(--accent); }
+
+  /* ---- PRINT STYLES ---- */
+  @media print {
+    body { background: white; font-size: 11pt; }
+    header { background: white !important; color: black !important; padding: 0 0 8px 0; border-bottom: 2px solid black; position: static; }
+    header p { color: #555; }
+    .form-card, .btn-print, .btn-clear, .btn-delete, .log-header .btn-print, .log-header .btn-clear { display: none !important; }
+    .container { padding: 0; }
+    .log-header { margin-top: 12pt; }
+    .entry-card { box-shadow: none; border-radius: 0; border-left: none; border-bottom: 1px solid #ddd; padding: 6pt 0; }
+    .sev-badge { border: 1px solid currentColor; }
+    @page { margin: 0.75in; }
+
+    #print-title { display: block !important; }
+  }
+
+  #print-title {
+    display: none;
+    font-family: 'DM Serif Display', serif;
+    font-size: 16pt;
+    margin-bottom: 4pt;
+  }
+
+  #print-date {
+    font-size: 9pt;
+    color: #555;
+    margin-bottom: 12pt;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Debbie's OFF-Time Log</h1>
+  <p>Parkinson's symptom tracker</p>
+</header>
+
+<div class="container">
+
+  <!-- FORM -->
+  <div class="form-card">
+    <h2>⚡ Record Episode</h2>
+
+    <div class="timestamp-row">
+      <span>Timestamp</span>
+      <span id="current-time">—</span>
+    </div>
+
+    <div class="field">
+      <label>Symptom</label>
+      <div class="select-wrap">
+        <select id="symptom">
+          <option value="">— Select symptom —</option>
+          <option value="Anxiety">Anxiety</option>
+          <option value="Breath Hunger">Breath Hunger</option>
+          <option value="Weakness">Weakness</option>
+          <option value="Shaking">Shaking</option>
+          <option value="Nausea">Nausea</option>
+          <option value="Headache">Headache</option>
+          <option value="Eye Vibration">Eye Vibration</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Severity</label>
+      <div class="severity-group">
+        <button class="sev-btn" data-sev="Low" onclick="selectSev(this)">Low</button>
+        <button class="sev-btn" data-sev="Med" onclick="selectSev(this)">Med</button>
+        <button class="sev-btn" data-sev="High" onclick="selectSev(this)">High</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Duration (minutes)</label>
+      <input type="number" id="duration" placeholder="e.g. 15" min="1" max="999" inputmode="numeric">
+    </div>
+
+    <button class="btn-log" onclick="logEntry()">Log Episode</button>
+  </div>
+
+  <!-- LOG -->
+  <div class="log-header">
+    <h2>Episode Log</h2>
+    <div style="display:flex; gap:0">
+      <button class="btn-print" onclick="window.print()">🖨 Print</button>
+      <button class="btn-clear" onclick="clearAll()">Clear All</button>
+    </div>
+  </div>
+
+  <!-- Print-only header -->
+  <div id="print-title">Debbie's Parkinson's OFF-Time Log</div>
+  <div id="print-date"></div>
+
+  <div id="log-list">
+    <div class="empty-state">
+      <div class="icon">📋</div>
+      No episodes logged yet.<br>Use the form above to record symptoms.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let entries = JSON.parse(localStorage.getItem('debbies-log') || '[]');
+  let selectedSev = '';
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function formatTime(iso) {
+    const d = new Date(iso);
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const ampm = d.getHours() >= 12 ? 'PM' : 'AM';
+    const h = d.getHours() % 12 || 12;
+    return `${days[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} — ${h}:${pad(d.getMinutes())} ${ampm}`;
+  }
+
+  function updateClock() {
+    document.getElementById('current-time').textContent = formatTime(new Date().toISOString());
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  function selectSev(btn) {
+    document.querySelectorAll('.sev-btn').forEach(b => b.className = 'sev-btn');
+    selectedSev = btn.dataset.sev;
+    btn.classList.add('active-' + selectedSev.toLowerCase());
+  }
+
+  function logEntry() {
+    const symptom = document.getElementById('symptom').value;
+    const duration = document.getElementById('duration').value;
+
+    if (!symptom) { alert('Please select a symptom.'); return; }
+    if (!selectedSev) { alert('Please select a severity.'); return; }
+    if (!duration || duration < 1) { alert('Please enter a duration in minutes.'); return; }
+
+    const entry = {
+      id: Date.now(),
+      ts: new Date().toISOString(),
+      symptom,
+      severity: selectedSev,
+      duration: parseInt(duration)
+    };
+
+    entries.unshift(entry);
+    save();
+    renderLog();
+    reset();
+  }
+
+  function reset() {
+    document.getElementById('symptom').value = '';
+    document.getElementById('duration').value = '';
+    selectedSev = '';
+    document.querySelectorAll('.sev-btn').forEach(b => b.className = 'sev-btn');
+  }
+
+  function deleteEntry(id) {
+    entries = entries.filter(e => e.id !== id);
+    save();
+    renderLog();
+  }
+
+  function clearAll() {
+    if (entries.length === 0) return;
+    if (confirm('Clear all logged episodes?')) {
+      entries = [];
+      save();
+      renderLog();
+    }
+  }
+
+  function save() {
+    localStorage.setItem('debbies-log', JSON.stringify(entries));
+  }
+
+  function renderLog() {
+    const el = document.getElementById('log-list');
+    if (entries.length === 0) {
+      el.innerHTML = '<div class="empty-state"><div class="icon">📋</div>No episodes logged yet.<br>Use the form above to record symptoms.</div>';
+      return;
+    }
+    el.innerHTML = entries.map(e => `
+      <div class="entry-card sev-${e.severity.toLowerCase()}">
+        <div>
+          <div class="entry-symptom">${e.symptom}</div>
+          <div class="entry-meta">
+            <span>🕐 ${formatTime(e.ts)}</span><br>
+            <span>⏱ ${e.duration} min</span>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+          <span class="sev-badge ${e.severity.toLowerCase()}">${e.severity}</span>
+          <button class="btn-delete" onclick="deleteEntry(${e.id})" title="Delete">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Set print date dynamically
+  document.getElementById('print-date').textContent = 'Printed: ' + new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+  renderLog();
+</script>
+
+</body>
+</html>
